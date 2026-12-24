@@ -1,0 +1,35 @@
+# Local development:
+#   docker compose up -d db            -> PostgreSQL only (run the API with uvicorn)
+#   docker compose up -d --build       -> PostgreSQL + API on http://localhost:8000
+services:
+  db:
+    image: postgres:18.2
+    environment:
+      POSTGRES_USER: repairlink
+      POSTGRES_PASSWORD: repairlink
+      POSTGRES_DB: repairlink
+    ports:
+      - "${DB_PORT:-5440}:5432"   # host port 5440 avoids clashing with other local PostgreSQL servers
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repairlink -d repairlink"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+asyncpg://repairlink:repairlink@db:5432/repairlink
+      SECRET_KEY: ${SECRET_KEY:-dev-only-secret-key-change-me}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+      REQUIRE_PROVIDER_VERIFICATION: ${REQUIRE_PROVIDER_VERIFICATION:-true}
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+volumes:
+  pgdata:

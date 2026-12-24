@@ -1,2 +1,23 @@
-config.bat
+Config.bat
 node_modules
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Local configuration and data
+.env
+*.db
+*.sqlite3
+
+# Editors
+.idea/
+.vscode/
