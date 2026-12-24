@@ -18,6 +18,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, WebSocket, WebSocketDisconnect, status
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from starlette.websockets import WebSocketState
 
 from app.api.deps import get_user_from_token
 from app.db.session import get_session_factory
@@ -53,5 +54,8 @@ async def websocket_endpoint(
         pass
     finally:
         await manager.disconnect(user.user_id, websocket)
-        with contextlib.suppress(RuntimeError):
-            await websocket.close()
+        # Close from our side only if the socket is still open. If the client already went
+        # away (closed tab, dropped network), closing again raises WebSocketDisconnect.
+        if websocket.client_state == WebSocketState.CONNECTED:
+            with contextlib.suppress(WebSocketDisconnect, RuntimeError):
+                await websocket.close()
