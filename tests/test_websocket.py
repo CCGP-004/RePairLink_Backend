@@ -4,9 +4,11 @@ import time
 
 import pytest
 from fastapi.testclient import TestClient
-from starlette.websockets import WebSocketDisconnect
+from starlette.websockets import WebSocketDisconnect, WebSocketState
 
-from tests.utils import API, NEAR_MATALE, PASSWORD
+from app.api.v1.ws import websocket_endpoint
+from app.services.ws_manager import manager
+from tests.utils import API, NEAR_MATALE, PASSWORD, register
 
 
 def _account(tc: TestClient, role: str, email: str) -> dict:
@@ -124,3 +126,35 @@ def test_live_request_notifications(sync_client: TestClient, monkeypatch) -> Non
 
         # Proposal target: updates reach connected users within 2 seconds
         assert time.perf_counter() - started < 2
+
+
+class _DroppedSocket:
+    """A socket whose client vanished without a close frame (closed tab, lost network)."""
+
+    client_state = WebSocketState.CONNECTED
+
+    def __init__(self) -> None:
+        self.sent: list[dict] = []
+
+    async def accept(self) -> None:
+        pass
+
+    async def send_json(self, message: dict) -> None:
+        self.sent.append(message)
+
+    async def receive_json(self) -> dict:
+        raise WebSocketDisconnect(code=1006)
+
+    async def close(self, code: int = 1000, reason: str | None = None) -> None:
+        raise WebSocketDisconnect(code=1006)
+
+
+async def test_dropped_client_does_not_raise(client, session_factory) -> None:  # type: ignore[no-untyped-def]
+    account = await register(client)
+    socket = _DroppedSocket()
+
+    # Used to raise WebSocketDisconnect from the final websocket.close().
+    await websocket_endpoint(socket, session_factory, token=account["token"])  # type: ignore[arg-type]
+
+    assert socket.sent[0]["event"] == "connected"
+    assert not manager.is_online(account["user"]["user_id"])
