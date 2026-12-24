@@ -1,0 +1,148 @@
+erDiagram
+  USERS ||--o| SERVICE_PROVIDERS : "registers as"
+  TOWNS |o--o{ SERVICE_PROVIDERS : "based in"
+  SERVICE_PROVIDERS ||--o{ PROVIDER_SERVICES : "offers"
+  SERVICE_CATEGORIES ||--o{ PROVIDER_SERVICES : "listed in"
+  USERS ||--o{ SERVICE_REQUESTS : "submits"
+  SERVICE_PROVIDERS ||--o{ SERVICE_REQUESTS : "receives"
+  SERVICE_CATEGORIES ||--o{ SERVICE_REQUESTS : "classifies"
+  TOWNS |o--o{ SERVICE_REQUESTS : "selected for"
+  SERVICE_REQUESTS ||--o{ INSPECTION_FEES : "may include"
+  SERVICE_PROVIDERS ||--o{ INSPECTION_FEES : "adds"
+  SERVICE_REQUESTS ||--o| REVIEWS : "rated by"
+  USERS ||--o{ REVIEWS : "writes"
+  SERVICE_PROVIDERS ||--o{ REVIEWS : "gets"
+  USERS ||--o{ REPORTS : "files"
+  SERVICE_PROVIDERS ||--o{ REPORTS : "reported in"
+  SERVICE_REQUESTS |o--o{ REPORTS : "about"
+  USERS |o--o{ REPORTS : "handles (admin)"
+  USERS ||--o{ INQUIRIES : "sends"
+  USERS |o--o{ INQUIRIES : "handles (admin)"
+  USERS |o--o{ ADMIN_LOGS : "performs (admin)"
+  USERS ||--o{ NOTIFICATIONS : "receives"
+  SERVICE_REQUESTS |o--o{ NOTIFICATIONS : "triggers"
+
+  USERS {
+    int user_id PK
+    varchar full_name
+    varchar email UK
+    varchar phone
+    varchar password_hash
+    varchar role "customer|provider|admin"
+    boolean is_active
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  TOWNS {
+    int town_id PK
+    varchar name UK
+    float latitude
+    float longitude
+  }
+  SERVICE_CATEGORIES {
+    int category_id PK
+    varchar name UK
+    varchar description
+  }
+  SERVICE_PROVIDERS {
+    int provider_id PK
+    int user_id FK,UK
+    int town_id FK
+    varchar business_name
+    varchar provider_type "individual|company"
+    text description
+    varchar address
+    boolean supports_home_visit
+    boolean supports_shop_visit
+    float latitude
+    float longitude
+    numeric avg_rating
+    int review_count
+    boolean is_verified
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  PROVIDER_SERVICES {
+    int provider_service_id PK
+    int provider_id FK
+    int category_id FK
+    numeric price_min
+    numeric price_max
+  }
+  SERVICE_REQUESTS {
+    int request_id PK
+    int customer_id FK
+    int provider_id FK
+    int category_id FK
+    int town_id FK "manual override"
+    varchar fulfillment_mode "home_visit|shop_visit"
+    varchar location_source "gps|manual"
+    float latitude
+    float longitude
+    varchar address
+    boolean is_emergency
+    text description
+    varchar status "pending|accepted|rejected|completed"
+    varchar rejection_reason
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  INSPECTION_FEES {
+    int fee_id PK
+    int request_id FK
+    int provider_id FK
+    numeric amount
+    varchar reason
+    boolean is_multi_day_job
+    timestamptz created_at
+  }
+  REVIEWS {
+    int review_id PK
+    int request_id FK,UK
+    int customer_id FK
+    int provider_id FK
+    int rating "1-5"
+    text comment
+    timestamptz created_at
+  }
+  REPORTS {
+    int report_id PK
+    int request_id FK
+    int reporter_id FK
+    int provider_id FK
+    int handled_by FK "admin"
+    text reason
+    varchar status "open|under_review|resolved|dismissed"
+    text resolution_note
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  INQUIRIES {
+    int inquiry_id PK
+    int user_id FK
+    int handled_by FK "admin"
+    varchar subject
+    text message
+    varchar status "open|in_progress|resolved"
+    text admin_response
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  ADMIN_LOGS {
+    int log_id PK
+    int admin_id FK
+    varchar action
+    varchar target_type
+    int target_id
+    text details
+    timestamptz created_at
+  }
+  NOTIFICATIONS {
+    int notification_id PK
+    int user_id FK
+    int request_id FK
+    varchar type
+    varchar message
+    boolean is_read
+    timestamptz created_at
+  }

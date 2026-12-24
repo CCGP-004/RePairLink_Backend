@@ -6,6 +6,23 @@ FastAPI backend for **RePairLink**, a smart repair and service management platfo
 - **Service providers** manage their profile, services and price ranges, accept/reject/complete requests, and add an **inspection fee** when a job takes more than one day.
 - **Admins** verify providers, moderate reports, answer inquiries, activate/deactivate accounts and see platform statistics. Every admin action is written to an audit log.
 
+## Project documentation
+
+This is the **main project repository**. The submission documents are in [`Documents/`](Documents/README.md):
+
+- Approved project proposal
+- Work Breakdown Structure
+- Software Requirements Specification
+- Database design (ER diagram)
+- API documentation
+- Test documentation
+- User manual
+
+| Repository | Link |
+| --- | --- |
+| Backend (this repository) | https://github.com/CCGP-004/RePairLink_Backend |
+| Frontend (Angular) | https://github.com/CCGP-004/RePairLink_Frontend |
+
 ## Tech stack
 
 | Layer | Choice |

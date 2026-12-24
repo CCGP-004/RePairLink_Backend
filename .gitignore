@@ -14,10 +14,9 @@ htmlcov/
 *.egg-info/
 
 # Local configuration and data
-.env
 *.db
 *.sqlite3
 
 # Editors
 .idea/
-.vscode/
+config.bat
